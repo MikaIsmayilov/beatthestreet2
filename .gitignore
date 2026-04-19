@@ -1,0 +1,30 @@
+# WRDS licensed data (large, do not commit)
+data/raw/
+
+# Frontend build artifacts (Docker builds these)
+frontend/node_modules/
+static_build/
+
+# Raw model formats (not used)
+models/*.pkl
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+
+# Jupyter
+.ipynb_checkpoints/
+.claude/
+frontend/node_modules/
+.Prelim/
