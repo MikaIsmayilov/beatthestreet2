@@ -182,7 +182,7 @@ export default function Backtesting() {
             <h3 className="font-bold mb-4" style={{ color: "var(--txt)" }}>F1 Score by Class</h3>
             <ResponsiveContainer width="100%" height={220}>
               <BarChart data={data.class_metrics} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <XAxis dataKey="class" tick={{ fill: "#8a95a8", fontSize: 11, fontFamily: "Space Mono", textTransform: "uppercase" }} />
+                <XAxis dataKey="class" tick={{ fill: "#8a95a8", fontSize: 11, fontFamily: "Space Mono" }} tickFormatter={(v) => v.toUpperCase()} />
                 <YAxis tickFormatter={(v) => `${(v * 100).toFixed(0)}%`} tick={{ fill: "#8a95a8", fontSize: 10, fontFamily: "Space Mono" }} domain={[0, 1]} />
                 <Tooltip content={<CustomTooltip />} />
                 <Bar dataKey="f1" radius={[4, 4, 0, 0]} name="F1 Score">
