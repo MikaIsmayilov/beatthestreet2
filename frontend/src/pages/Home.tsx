@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api, CalendarCompany } from "../lib/api";
 
 const STATS = [
   { num: "60.9%", label: "Model Accuracy", sub: "Held-out 2022–2024" },
@@ -20,7 +22,7 @@ const FEATURES = [
   },
   {
     title: "Price Chart",
-    desc: "Interactive candlestick chart with timeframe pills, interval selector, and measure tool.",
+    desc: "Full TradingView Advanced Chart — all drawing tools, 20+ indicators, every interval, and symbol search built in.",
     icon: (
       <svg viewBox="0 0 18 18" fill="none" className="w-5 h-5">
         <rect x="2" y="10" width="3" height="6" rx="1" fill="var(--green)"/>
@@ -75,13 +77,6 @@ const FEATURES = [
   },
 ];
 
-const CALENDAR_PREVIEW = [
-  { ticker: "AAPL", name: "Apple Inc.",      date: "May 1",  eps: "$1.58", label: "beat" as const, conf: 61 },
-  { ticker: "MSFT", name: "Microsoft Corp.", date: "Apr 30", eps: "$2.94", label: "beat" as const, conf: 59 },
-  { ticker: "PFE",  name: "Pfizer Inc.",     date: "Apr 29", eps: "$0.41", label: "miss" as const, conf: 52 },
-  { ticker: "JPM",  name: "JPMorgan Chase",  date: "Apr 28", eps: "$4.17", label: "meet" as const, conf: 48 },
-];
-
 const BADGE_STYLE: Record<string, { bg: string; color: string; border: string }> = {
   beat: { bg: "var(--gdim)", color: "var(--green)", border: "rgba(0,227,150,0.2)" },
   meet: { bg: "var(--adim)", color: "var(--amber)", border: "rgba(245,166,35,0.2)" },
@@ -90,6 +85,14 @@ const BADGE_STYLE: Record<string, { bg: string; color: string; border: string }>
 
 export default function Home() {
   const navigate = useNavigate();
+  const [calPreview, setCalPreview] = useState<CalendarCompany[]>([]);
+
+  useEffect(() => {
+    api.calendar().then((r) => {
+      const all = r.weeks.flatMap((w) => w.companies);
+      setCalPreview(all.slice(0, 4));
+    }).catch(() => {});
+  }, []);
 
   return (
     <div className="fade-in">
@@ -150,7 +153,7 @@ export default function Home() {
             <span className="font-mono text-xs tracking-widest" style={{ color: "var(--txt3)" }}>
               Built with
             </span>
-            {["WRDS", "LightGBM", "SHAP", "yfinance", "FRED"].map((b) => (
+            {["React", "FastAPI", "LightGBM", "SHAP", "WRDS", "yfinance", "FRED"].map((b) => (
               <span
                 key={b}
                 className="font-mono text-xs px-2 py-0.5 rounded"
@@ -295,47 +298,56 @@ export default function Home() {
             View full calendar →
           </button>
         </div>
-        <table className="w-full border-collapse">
-          <thead>
-            <tr>
-              {["Ticker", "Company", "Date", "EPS Est.", "Prediction", "Confidence"].map((h) => (
-                <th
-                  key={h}
-                  className="font-mono text-xs uppercase tracking-widest text-left px-2.5 py-2 border-b"
-                  style={{ color: "var(--txt3)", borderColor: "var(--border)" }}
-                >
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {CALENDAR_PREVIEW.map((row) => {
-              const bs = BADGE_STYLE[row.label];
-              const confColor = row.label === "beat" ? "var(--green)" : row.label === "miss" ? "var(--red)" : "var(--amber)";
-              return (
-                <tr
-                  key={row.ticker}
-                  className="border-b transition-colors"
-                  style={{ borderColor: "var(--border)" }}
-                  onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg2)")}
-                  onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                >
-                  <td className="px-2.5 py-2.5 font-mono text-sm font-bold tracking-widest" style={{ color: "var(--txt)" }}>{row.ticker}</td>
-                  <td className="px-2.5 py-2.5 text-sm" style={{ color: "var(--txt2)" }}>{row.name}</td>
-                  <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.date}</td>
-                  <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.eps}</td>
-                  <td className="px-2.5 py-2.5">
-                    <span className="font-mono text-xs font-bold px-2 py-0.5 rounded" style={{ background: bs.bg, color: bs.color, border: `0.5px solid ${bs.border}` }}>
-                      {row.label.toUpperCase()}
-                    </span>
-                  </td>
-                  <td className="px-2.5 py-2.5 font-mono text-sm font-bold" style={{ color: confColor }}>{row.conf}%</td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        {calPreview.length === 0 ? (
+          <div className="font-mono text-xs py-6 text-center" style={{ color: "var(--txt3)" }}>
+            Loading upcoming earnings…
+          </div>
+        ) : (
+          <table className="w-full border-collapse">
+            <thead>
+              <tr>
+                {["Ticker", "Company", "Date", "EPS Est.", "Prediction", "Confidence"].map((h) => (
+                  <th
+                    key={h}
+                    className="font-mono text-xs uppercase tracking-widest text-left px-2.5 py-2 border-b"
+                    style={{ color: "var(--txt3)", borderColor: "var(--border)" }}
+                  >
+                    {h}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {calPreview.map((row) => {
+                const label = row.prediction?.label ?? "meet";
+                const conf = row.prediction ? Math.round(row.prediction.confidence * 100) : null;
+                const bs = BADGE_STYLE[label];
+                const confColor = label === "beat" ? "var(--green)" : label === "miss" ? "var(--red)" : "var(--amber)";
+                return (
+                  <tr
+                    key={row.ticker}
+                    className="border-b transition-colors cursor-pointer"
+                    style={{ borderColor: "var(--border)" }}
+                    onClick={() => navigate("/calendar")}
+                    onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg2)")}
+                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                  >
+                    <td className="px-2.5 py-2.5 font-mono text-sm font-bold tracking-widest" style={{ color: "var(--txt)" }}>{row.ticker}</td>
+                    <td className="px-2.5 py-2.5 text-sm" style={{ color: "var(--txt2)" }}>{row.name}</td>
+                    <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.earnings_date}</td>
+                    <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.eps_estimate != null ? `$${row.eps_estimate}` : "N/A"}</td>
+                    <td className="px-2.5 py-2.5">
+                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded" style={{ background: bs.bg, color: bs.color, border: `0.5px solid ${bs.border}` }}>
+                        {label.toUpperCase()}
+                      </span>
+                    </td>
+                    <td className="px-2.5 py-2.5 font-mono text-sm font-bold" style={{ color: confColor }}>{conf != null ? `${conf}%` : "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
       </section>
 
       {/* CTA */}
