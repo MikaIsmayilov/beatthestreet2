@@ -410,7 +410,7 @@ export default function Predictor() {
           )}
 
           <p className="text-xs font-mono text-center" style={{ color: "var(--txt3)" }}>
-            Not financial advice · LightGBM · Trained 2005–2019 · Test accuracy 60.9% (2022–2024)
+            For informational and educational purposes only · Not financial advice · LightGBM · Trained 2005–2019 · Test accuracy 60.9% (2022–2024)
           </p>
         </div>
       )}

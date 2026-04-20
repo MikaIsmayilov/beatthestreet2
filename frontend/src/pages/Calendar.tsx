@@ -141,7 +141,7 @@ export default function Calendar() {
       ))}
 
       <p className="mt-6 text-xs font-mono text-center" style={{ color: "var(--txt3)" }}>
-        Predictions updated hourly · Click any card to run a full analysis · Not financial advice
+        Predictions updated hourly · Click any card to run a full analysis · For informational and educational purposes only — not financial advice
       </p>
     </div>
   );

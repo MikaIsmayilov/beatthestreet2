@@ -16,9 +16,11 @@ from api.routes import predict, chart, calendar, backtesting, sector, quotes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Pre-load heavy artifacts on startup so first request isn't slow
+    # Pre-load everything at startup so first requests aren't slow
     get_artifacts()
     get_features_df()
+    sector._build_results()
+    backtesting._build_results()
     yield
 
 

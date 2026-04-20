@@ -369,8 +369,11 @@ export default function Home() {
         className="px-7 py-3.5 text-center font-mono text-xs leading-relaxed border-t"
         style={{ color: "var(--txt3)", borderColor: "var(--border)", background: "var(--bg0)" }}
       >
-        Not financial advice. Predictions are probabilistic outputs for informational purposes only.
-        Past accuracy does not guarantee future results. BeatTheStreet is a nonprofit research tool.
+        <strong style={{ color: "var(--txt2)" }}>Disclaimer:</strong> BeatTheStreet is an academic research project and is provided for informational and educational purposes only.
+        Nothing on this platform constitutes financial advice, investment recommendations, or an offer to buy or sell any security.
+        Predictions are probabilistic model outputs trained on historical data (2005–2019) and are subject to significant uncertainty — past model accuracy does not guarantee future results.
+        The model does not account for all market conditions, company-specific events, or macroeconomic developments that may affect actual earnings outcomes.
+        Always conduct your own due diligence and consult a qualified financial professional before making any investment decisions.
       </div>
     </div>
   );
