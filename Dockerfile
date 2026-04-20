@@ -12,6 +12,9 @@ RUN npm run build
 # ── Stage 2: Python runtime ───────────────────────────────────────────────────
 FROM python:3.11-slim
 
+# LightGBM requires libgomp (OpenMP)
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+
 # HuggingFace Spaces requires non-root user 1000
 RUN useradd -m -u 1000 appuser
 
