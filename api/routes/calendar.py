@@ -47,22 +47,63 @@ def _get_prediction(sym: str, artifacts: dict) -> dict | None:
         return None
 
 
-def _fetch_one(sym: str, artifacts: dict, today: pd.Timestamp, cutoff: pd.Timestamp) -> dict | None:
+def _to_naive(ts: pd.Timestamp) -> pd.Timestamp:
+    return ts.tz_convert(None) if ts.tzinfo is not None else ts
+
+
+def _next_earnings(t: yf.Ticker, today: pd.Timestamp, cutoff: pd.Timestamp) -> pd.Timestamp | None:
+    # Primary: get_earnings_dates returns tz-aware index
     try:
-        t = yf.Ticker(sym)
-        info = t.info
+        ed = t.get_earnings_dates(limit=4)
+        if ed is not None and not ed.empty:
+            for ts in ed.index:
+                naive = _to_naive(pd.Timestamp(ts))
+                if today <= naive <= cutoff:
+                    return naive
+    except Exception:
+        pass
+
+    # Fallback: t.calendar dict or DataFrame
+    try:
         cal = t.calendar
-        next_e = None
         if cal is not None:
             if isinstance(cal, dict):
                 dates = cal.get("Earnings Date", [])
-                next_e = pd.Timestamp(dates[0]) if dates else None
+                if dates:
+                    naive = _to_naive(pd.Timestamp(dates[0]))
+                    if today <= naive <= cutoff:
+                        return naive
             elif not cal.empty and "Earnings Date" in cal.index:
                 ed = cal.loc["Earnings Date"]
-                next_e = pd.Timestamp(ed.iloc[0]) if hasattr(ed, "iloc") else pd.Timestamp(ed)
+                raw = ed.iloc[0] if hasattr(ed, "iloc") else ed
+                naive = _to_naive(pd.Timestamp(raw))
+                if today <= naive <= cutoff:
+                    return naive
+    except Exception:
+        pass
 
-        if next_e is None or next_e < today or next_e > cutoff:
+    return None
+
+
+def _fetch_one(sym: str, artifacts: dict, today: pd.Timestamp, cutoff: pd.Timestamp) -> dict | None:
+    try:
+        t = yf.Ticker(sym)
+
+        next_e = _next_earnings(t, today, cutoff)
+        if next_e is None:
             return None
+
+        # Use fast_info (single lightweight request) instead of t.info
+        fi = t.fast_info
+        price = safe_float(getattr(fi, "last_price", None))
+        name = sym
+        sector = "N/A"
+        try:
+            info = t.info
+            name = info.get("shortName", sym)
+            sector = info.get("sector", "N/A")
+        except Exception:
+            pass
 
         eps_est = None
         try:
@@ -81,14 +122,15 @@ def _fetch_one(sym: str, artifacts: dict, today: pd.Timestamp, cutoff: pd.Timest
 
         return {
             "ticker": sym,
-            "name": info.get("shortName", sym),
-            "sector": info.get("sector", "N/A"),
+            "name": name,
+            "sector": sector,
             "earnings_date": next_e.date().isoformat(),
-            "price": safe_float(info.get("currentPrice") or info.get("regularMarketPrice")),
+            "price": price,
             "eps_estimate": eps_est,
             "prediction": pred,
         }
-    except Exception:
+    except Exception as exc:
+        print(f"[calendar] {sym} failed: {exc}", flush=True)
         return None
 
 
