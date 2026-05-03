@@ -98,7 +98,7 @@ export default function Home() {
     <div className="fade-in">
       {/* Hero */}
       <section
-        className="grid grid-cols-2 gap-10 items-center px-7 py-14 border-b"
+        className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 items-center px-4 md:px-7 py-10 md:py-14 border-b"
         style={{ borderColor: "var(--border)" }}
       >
         {/* Left */}
@@ -116,29 +116,29 @@ export default function Home() {
           </div>
 
           <h1
-            className="text-5xl font-extrabold leading-tight tracking-tight mb-4"
+            className="text-3xl md:text-5xl font-extrabold leading-tight tracking-tight mb-4"
             style={{ color: "var(--txt)" }}
           >
             Predict earnings.<br />
             <span style={{ color: "var(--green)" }}>Beat the street.</span>
           </h1>
 
-          <p className="text-sm leading-relaxed mb-7" style={{ color: "var(--txt2)", maxWidth: 420 }}>
+          <p className="text-sm leading-relaxed mb-7" style={{ color: "var(--txt2)" }}>
             ML-powered beat / meet / miss probabilities for upcoming earnings reports.
             Built on 20 years of WRDS data, powered by LightGBM and SHAP explainability.
           </p>
 
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 mb-6">
             <button
               onClick={() => navigate("/predict")}
-              className="font-mono text-xs font-bold px-5 py-2.5 rounded-xl tracking-widest transition-opacity hover:opacity-80"
+              className="font-mono text-xs font-bold px-5 py-2.5 rounded-xl tracking-widest transition-opacity hover:opacity-80 w-full sm:w-auto text-center"
               style={{ background: "var(--green)", color: "var(--bg0)" }}
             >
               Try a prediction →
             </button>
             <button
               onClick={() => navigate("/backtesting")}
-              className="font-mono text-xs px-5 py-2.5 rounded-xl transition-colors"
+              className="font-mono text-xs px-5 py-2.5 rounded-xl transition-colors w-full sm:w-auto text-center"
               style={{
                 background: "transparent",
                 color: "var(--txt2)",
@@ -149,7 +149,7 @@ export default function Home() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="font-mono text-xs tracking-widest" style={{ color: "var(--txt3)" }}>
               Built with
             </span>
@@ -218,7 +218,7 @@ export default function Home() {
               { feat: "vix_level", pct: 22, val: "−0.11", pos: false },
             ].map(({ feat, pct, val, pos }) => (
               <div key={feat} className="flex items-center gap-2 mb-1.5">
-                <span className="font-mono text-xs w-28 flex-shrink-0" style={{ color: "var(--txt2)" }}>{feat}</span>
+                <span className="font-mono text-xs w-24 flex-shrink-0" style={{ color: "var(--txt2)" }}>{feat}</span>
                 <div className="flex-1 h-1 rounded overflow-hidden" style={{ background: "var(--bg3)" }}>
                   <div
                     className="h-full rounded"
@@ -235,12 +235,15 @@ export default function Home() {
       </section>
 
       {/* Stats row */}
-      <section className="grid grid-cols-4 border-b" style={{ borderColor: "var(--border)" }}>
+      <section className="grid grid-cols-2 md:grid-cols-4 border-b" style={{ borderColor: "var(--border)" }}>
         {STATS.map(({ num, label, sub }, i) => (
           <div
             key={label}
-            className="px-7 py-6"
-            style={{ borderRight: i < 3 ? "1px solid var(--border)" : "none" }}
+            className="px-4 md:px-7 py-6"
+            style={{
+              borderRight: (i === 1 || i === 3) ? "none" : "1px solid var(--border)",
+              borderBottom: i < 2 ? "1px solid var(--border)" : "none",
+            }}
           >
             <div className="font-mono text-3xl font-bold leading-tight" style={{ color: "var(--green)" }}>{num}</div>
             <div className="font-mono text-xs uppercase tracking-widest mt-1.5" style={{ color: "var(--txt3)" }}>{label}</div>
@@ -250,7 +253,7 @@ export default function Home() {
       </section>
 
       {/* Feature cards */}
-      <section className="px-7 py-10 border-b" style={{ borderColor: "var(--border)" }}>
+      <section className="px-4 md:px-7 py-10 border-b" style={{ borderColor: "var(--border)" }}>
         <div className="font-mono text-xs uppercase tracking-widest mb-2.5" style={{ color: "var(--green)" }}>
           What's inside
         </div>
@@ -260,7 +263,7 @@ export default function Home() {
         <p className="text-sm mb-7" style={{ color: "var(--txt2)" }}>
           Six tools built for researchers and retail investors.
         </p>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {FEATURES.map(({ title, desc, icon, route }) => (
             <div
               key={title}
@@ -287,7 +290,7 @@ export default function Home() {
       </section>
 
       {/* Calendar preview */}
-      <section className="px-7 py-8 border-b" style={{ borderColor: "var(--border)" }}>
+      <section className="px-4 md:px-7 py-8 border-b" style={{ borderColor: "var(--border)" }}>
         <div className="flex justify-between items-end mb-4">
           <h2 className="text-lg font-bold tracking-tight" style={{ color: "var(--txt)" }}>This week's earnings</h2>
           <button
@@ -303,72 +306,74 @@ export default function Home() {
             Loading upcoming earnings…
           </div>
         ) : (
-          <table className="w-full border-collapse">
-            <thead>
-              <tr>
-                {["Ticker", "Company", "Date", "EPS Est.", "Prediction", "Confidence"].map((h) => (
-                  <th
-                    key={h}
-                    className="font-mono text-xs uppercase tracking-widest text-left px-2.5 py-2 border-b"
-                    style={{ color: "var(--txt3)", borderColor: "var(--border)" }}
-                  >
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {calPreview.map((row) => {
-                const label = row.prediction?.label ?? "meet";
-                const conf = row.prediction ? Math.round(row.prediction.confidence * 100) : null;
-                const bs = BADGE_STYLE[label];
-                const confColor = label === "beat" ? "var(--green)" : label === "miss" ? "var(--red)" : "var(--amber)";
-                return (
-                  <tr
-                    key={row.ticker}
-                    className="border-b transition-colors cursor-pointer"
-                    style={{ borderColor: "var(--border)" }}
-                    onClick={() => navigate("/calendar")}
-                    onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg2)")}
-                    onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-                  >
-                    <td className="px-2.5 py-2.5 font-mono text-sm font-bold tracking-widest" style={{ color: "var(--txt)" }}>{row.ticker}</td>
-                    <td className="px-2.5 py-2.5 text-sm" style={{ color: "var(--txt2)" }}>{row.name}</td>
-                    <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.earnings_date}</td>
-                    <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.eps_estimate != null ? `$${row.eps_estimate}` : "N/A"}</td>
-                    <td className="px-2.5 py-2.5">
-                      <span className="font-mono text-xs font-bold px-2 py-0.5 rounded" style={{ background: bs.bg, color: bs.color, border: `0.5px solid ${bs.border}` }}>
-                        {label.toUpperCase()}
-                      </span>
-                    </td>
-                    <td className="px-2.5 py-2.5 font-mono text-sm font-bold" style={{ color: confColor }}>{conf != null ? `${conf}%` : "—"}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse" style={{ minWidth: 480 }}>
+              <thead>
+                <tr>
+                  {["Ticker", "Company", "Date", "EPS Est.", "Prediction", "Conf."].map((h) => (
+                    <th
+                      key={h}
+                      className="font-mono text-xs uppercase tracking-widest text-left px-2.5 py-2 border-b"
+                      style={{ color: "var(--txt3)", borderColor: "var(--border)" }}
+                    >
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {calPreview.map((row) => {
+                  const label = row.prediction?.label ?? "meet";
+                  const conf = row.prediction ? Math.round(row.prediction.confidence * 100) : null;
+                  const bs = BADGE_STYLE[label];
+                  const confColor = label === "beat" ? "var(--green)" : label === "miss" ? "var(--red)" : "var(--amber)";
+                  return (
+                    <tr
+                      key={row.ticker}
+                      className="border-b transition-colors cursor-pointer"
+                      style={{ borderColor: "var(--border)" }}
+                      onClick={() => navigate("/calendar")}
+                      onMouseEnter={(e) => (e.currentTarget.style.background = "var(--bg2)")}
+                      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
+                    >
+                      <td className="px-2.5 py-2.5 font-mono text-sm font-bold tracking-widest" style={{ color: "var(--txt)" }}>{row.ticker}</td>
+                      <td className="px-2.5 py-2.5 text-sm" style={{ color: "var(--txt2)" }}>{row.name}</td>
+                      <td className="px-2.5 py-2.5 font-mono text-xs whitespace-nowrap" style={{ color: "var(--txt2)" }}>{row.earnings_date}</td>
+                      <td className="px-2.5 py-2.5 font-mono text-xs" style={{ color: "var(--txt2)" }}>{row.eps_estimate != null ? `$${row.eps_estimate}` : "N/A"}</td>
+                      <td className="px-2.5 py-2.5">
+                        <span className="font-mono text-xs font-bold px-2 py-0.5 rounded" style={{ background: bs.bg, color: bs.color, border: `0.5px solid ${bs.border}` }}>
+                          {label.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="px-2.5 py-2.5 font-mono text-sm font-bold" style={{ color: confColor }}>{conf != null ? `${conf}%` : "—"}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
 
       {/* CTA */}
-      <section className="px-7 py-14 text-center" style={{ background: "var(--bg1)" }}>
+      <section className="px-4 md:px-7 py-14 text-center" style={{ background: "var(--bg1)" }}>
         <h2 className="text-3xl font-extrabold tracking-tight mb-2.5" style={{ color: "var(--txt)" }}>
           Ready to <span style={{ color: "var(--green)" }}>beat the street?</span>
         </h2>
         <p className="text-sm mb-6 leading-relaxed mx-auto" style={{ color: "var(--txt2)", maxWidth: 480 }}>
           Free forever. No login. No paywalls. Just data-driven earnings research.
         </p>
-        <div className="flex gap-3 justify-center">
+        <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
           <button
             onClick={() => navigate("/predict")}
-            className="font-mono text-xs font-bold px-5 py-2.5 rounded-xl tracking-widest hover:opacity-80 transition-opacity"
+            className="font-mono text-xs font-bold px-5 py-2.5 rounded-xl tracking-widest hover:opacity-80 transition-opacity w-full sm:w-auto"
             style={{ background: "var(--green)", color: "var(--bg0)" }}
           >
             Start predicting →
           </button>
           <button
             onClick={() => navigate("/backtesting")}
-            className="font-mono text-xs px-5 py-2.5 rounded-xl transition-colors"
+            className="font-mono text-xs px-5 py-2.5 rounded-xl transition-colors w-full sm:w-auto"
             style={{ background: "transparent", color: "var(--txt2)", border: "1px solid var(--border2)" }}
           >
             Read the methodology
@@ -378,7 +383,7 @@ export default function Home() {
 
       {/* Disclaimer */}
       <div
-        className="px-7 py-3.5 text-center font-mono text-xs leading-relaxed border-t"
+        className="px-4 md:px-7 py-3.5 text-center font-mono text-xs leading-relaxed border-t"
         style={{ color: "var(--txt3)", borderColor: "var(--border)", background: "var(--bg0)" }}
       >
         <strong style={{ color: "var(--txt2)" }}>Disclaimer:</strong> BeatTheStreet is an academic research project and is provided for informational and educational purposes only.

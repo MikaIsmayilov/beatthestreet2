@@ -40,14 +40,14 @@ export default function Sector() {
   if (!data) return null;
 
   return (
-    <div className="px-7 py-10 fade-in max-w-6xl mx-auto">
+    <div className="px-4 md:px-7 py-10 fade-in max-w-6xl mx-auto">
       <h1 className="text-3xl font-extrabold tracking-tight mb-1" style={{ color: "var(--txt)" }}>Sector Overview</h1>
       <p className="text-sm mb-8" style={{ color: "var(--txt2)" }}>
         Historical beat / meet / miss rates across {data.totals.n_earnings.toLocaleString()} earnings reports (2005–2024).
       </p>
 
       {/* Totals */}
-      <div className="grid grid-cols-4 gap-3 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
         {[
           { lbl: "Total Earnings",  val: data.totals.n_earnings.toLocaleString(), color: "var(--txt)" },
           { lbl: "Beat Rate",       val: `${(data.totals.beat_rate * 100).toFixed(1)}%`, color: COLORS.beat },
@@ -79,7 +79,7 @@ export default function Sector() {
       </div>
 
       {/* Top beaters / missers */}
-      <div className="grid grid-cols-2 gap-5 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
         {[
           { title: "Top Consistent Beaters", rows: data.top_beaters, key: "beat_rate", color: COLORS.beat, label: "Beat Rate" },
           { title: "Top Consistent Missers",  rows: data.top_missers,  key: "miss_rate", color: COLORS.miss, label: "Miss Rate" },

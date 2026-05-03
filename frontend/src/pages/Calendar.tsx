@@ -82,8 +82,8 @@ export default function Calendar() {
   }, []);
 
   return (
-    <div className="px-7 py-10 fade-in">
-      <div className="flex justify-between items-start mb-8">
+    <div className="px-4 md:px-7 py-10 fade-in">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-3 mb-8">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight mb-1" style={{ color: "var(--txt)" }}>Earnings Calendar</h1>
           <p className="text-sm" style={{ color: "var(--txt2)" }}>
@@ -132,7 +132,7 @@ export default function Calendar() {
               {week.companies.length} companies
             </span>
           </div>
-          <div className="grid grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {week.companies.map((co) => (
               <CompanyCard key={co.ticker} co={co} />
             ))}

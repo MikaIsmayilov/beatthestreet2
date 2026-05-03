@@ -59,14 +59,14 @@ export default function Backtesting() {
   if (!data) return null;
 
   return (
-    <div className="px-7 py-10 fade-in max-w-5xl mx-auto">
+    <div className="px-4 md:px-7 py-10 fade-in max-w-5xl mx-auto">
       <h1 className="text-3xl font-extrabold tracking-tight mb-1" style={{ color: "var(--txt)" }}>Backtesting</h1>
       <p className="text-sm mb-8" style={{ color: "var(--txt2)" }}>
         Model performance on the held-out 2022–2024 test set ({data.n_test.toLocaleString()} earnings reports).
       </p>
 
       {/* Top metrics */}
-      <div className="grid grid-cols-4 gap-3 mb-8">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
         {[
           { lbl: "LightGBM Accuracy", val: `${(data.accuracy.lgbm * 100).toFixed(1)}%`, color: "var(--green)" },
           { lbl: "Logistic Regression", val: `${(data.accuracy.lr * 100).toFixed(1)}%`, color: "var(--blue)" },
@@ -106,8 +106,8 @@ export default function Backtesting() {
               Each row shows what % of actual outcomes the model predicted as each class.
             </p>
           </div>
-          <div className="p-5">
-            <table className="w-full border-collapse">
+          <div className="p-5 overflow-x-auto">
+            <table className="w-full border-collapse" style={{ minWidth: 340 }}>
               <thead>
                 <tr>
                   <th className="font-mono text-xs px-4 py-2 text-left" style={{ color: "var(--txt3)" }}>Actual ↓ / Predicted →</th>
@@ -155,8 +155,8 @@ export default function Backtesting() {
       {/* Per-class metrics */}
       {tab === "metrics" && (
         <div className="space-y-5">
-          <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
-            <table className="w-full border-collapse">
+          <div className="rounded-2xl overflow-x-auto" style={{ border: "1px solid var(--border)" }}>
+            <table className="w-full border-collapse" style={{ minWidth: 360 }}>
               <thead>
                 <tr style={{ background: "var(--bg3)" }}>
                   {["Class", "Precision", "Recall", "F1 Score", "Support"].map((h) => (

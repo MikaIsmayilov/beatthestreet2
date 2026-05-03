@@ -30,8 +30,8 @@ function ShapRow({ item, maxAbs }: { item: PredictionResult["shap"][0]; maxAbs: 
   const displayVal = item.value != null ? item.value.toPrecision(3) : "imputed";
 
   return (
-    <div className="flex items-center gap-3 py-1.5 border-b" style={{ borderColor: "var(--border)" }}>
-      <div className="w-48 flex-shrink-0">
+    <div className="flex items-center gap-2 py-1.5 border-b" style={{ borderColor: "var(--border)" }}>
+      <div className="w-28 sm:w-48 flex-shrink-0">
         <div className="text-xs font-medium" style={{ color: "var(--txt)" }}>{item.label}</div>
         <div className="font-mono text-xs mt-0.5" style={{ color: "var(--txt3)" }}>{displayVal}</div>
       </div>
@@ -48,7 +48,7 @@ function ShapRow({ item, maxAbs }: { item: PredictionResult["shap"][0]; maxAbs: 
           </>
         )}
       </div>
-      <div className="w-14 text-right font-mono text-xs font-bold" style={{ color }}>
+      <div className="w-12 text-right font-mono text-xs font-bold" style={{ color }}>
         {val >= 0 ? "+" : ""}{val.toFixed(3)}
       </div>
     </div>
@@ -89,7 +89,7 @@ export default function Predictor() {
   const predColor = pred ? OUTCOME_COLOR[pred.label] : "var(--txt)";
 
   return (
-    <div className="max-w-4xl mx-auto px-7 py-10 fade-in">
+    <div className="max-w-4xl mx-auto px-4 md:px-7 py-10 fade-in">
       <h1 className="text-3xl font-extrabold tracking-tight mb-1" style={{ color: "var(--txt)" }}>
         Earnings Predictor
       </h1>
@@ -97,7 +97,7 @@ export default function Predictor() {
         Enter any ticker or company name to get live beat / meet / miss probabilities.
       </p>
 
-      <form onSubmit={handleSubmit} className="flex gap-3 mb-8">
+      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3 mb-8">
         <input
           type="text"
           value={query}
@@ -148,7 +148,7 @@ export default function Predictor() {
               </div>
               {pred && <OutcomeBadge label={pred.label} size="md" />}
             </div>
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
               {[
                 { lbl: "Price",         val: result.company.current_price != null ? `$${result.company.current_price.toFixed(2)}` : "N/A" },
                 { lbl: "Sector",        val: result.company.sector },
@@ -178,7 +178,7 @@ export default function Predictor() {
           </div>
 
           {/* Probability bars */}
-          <div className="rounded-2xl p-5 flex gap-6" style={{ background: "var(--bg2)", border: "1px solid var(--border)" }}>
+          <div className="rounded-2xl p-5 flex flex-col sm:flex-row gap-5 sm:gap-6" style={{ background: "var(--bg2)", border: "1px solid var(--border)" }}>
             {probEntries.map(([label, value]) => (
               <ProbBar key={label} label={label} value={value} max={maxProb} />
             ))}
@@ -209,7 +209,7 @@ export default function Predictor() {
                   color: tab === t ? "var(--txt)" : "var(--txt3)",
                 }}
               >
-                {t === "shap" ? "SHAP Explanation" : t === "news" ? `News (${result.news.length})` : "All Features"}
+                {t === "shap" ? "SHAP" : t === "news" ? `News (${result.news.length})` : "Features"}
               </button>
             ))}
           </div>
@@ -237,20 +237,20 @@ export default function Predictor() {
               </p>
 
               {/* Formula block */}
-              <div className="rounded-xl px-4 py-3 mb-4 font-mono text-xs leading-relaxed" style={{ background: "var(--bg3)", border: "1px solid var(--border2)", color: "var(--txt2)" }}>
+              <div className="rounded-xl px-4 py-3 mb-4 font-mono text-xs leading-relaxed overflow-x-auto" style={{ background: "var(--bg3)", border: "1px solid var(--border2)", color: "var(--txt2)" }}>
                 <div className="mb-1" style={{ color: "var(--txt3)", fontSize: 10, letterSpacing: "0.1em" }}>SHAPLEY VALUE FORMULA</div>
-                <div style={{ color: "var(--txt)" }}>
+                <div style={{ color: "var(--txt)", whiteSpace: "nowrap" }}>
                   φᵢ = Σ <span style={{ color: "var(--green)" }}>|S|!(|F|−|S|−1)! / |F|!</span> · [f(S∪&#123;i&#125;) − f(S)]
                 </div>
                 <div className="mt-2 text-xs" style={{ color: "var(--txt3)" }}>
                   where <span style={{ color: "var(--txt2)" }}>F</span> = all features &nbsp;·&nbsp;
-                  <span style={{ color: "var(--txt2)" }}>S</span> = subset of features excluding i &nbsp;·&nbsp;
-                  <span style={{ color: "var(--txt2)" }}>f(S)</span> = model output with feature set S
+                  <span style={{ color: "var(--txt2)" }}>S</span> = subset excluding i &nbsp;·&nbsp;
+                  <span style={{ color: "var(--txt2)" }}>f(S)</span> = model output with S
                 </div>
               </div>
 
               {/* Three-column breakdown */}
-              <div className="grid grid-cols-3 gap-3 mb-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                 {[
                   {
                     label: "Baseline",
@@ -284,13 +284,13 @@ export default function Predictor() {
               {/* Reading the chart */}
               <div className="rounded-xl px-4 py-3" style={{ background: "var(--bg3)", border: "1px solid var(--border)" }}>
                 <div className="font-mono text-xs uppercase tracking-widest mb-2" style={{ color: "var(--txt3)" }}>How to read the bars below</div>
-                <div className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5">
                   {[
                     { dot: "var(--green)", text: "Green bar → feature increases P(beat/meet/miss) for the predicted class" },
                     { dot: "var(--red)",   text: "Red bar → feature decreases probability for the predicted class" },
                     { dot: "var(--txt2)",  text: "Bar length → magnitude of impact (longer = more influential)" },
                     { dot: "var(--txt3)",  text: "Grey value below name → raw feature value fed into the model" },
-                    { dot: "var(--amber)", text: '"imputed" → feature was unavailable; training-set median was substituted' },
+                    { dot: "var(--amber)", text: '"imputed" → feature unavailable; training-set median substituted' },
                     { dot: "var(--txt2)",  text: "± number on right → exact SHAP contribution in probability units" },
                   ].map(({ dot, text }) => (
                     <div key={text} className="flex items-start gap-2 text-xs" style={{ color: "var(--txt2)" }}>
@@ -328,7 +328,7 @@ export default function Predictor() {
               ) : (
                 <>
                   {/* Sentiment summary */}
-                  <div className="flex gap-4 mb-4">
+                  <div className="flex gap-3 mb-4">
                     {(["positive", "neutral", "negative"] as const).map((s) => {
                       const count = result.news.filter((n) => n.sentiment === s).length;
                       const pct = Math.round(count / result.news.length * 100);
@@ -380,8 +380,8 @@ export default function Predictor() {
 
           {/* Features tab */}
           {tab === "features" && (
-            <div className="rounded-2xl overflow-hidden" style={{ border: "1px solid var(--border)" }}>
-              <table className="w-full border-collapse">
+            <div className="rounded-2xl overflow-x-auto" style={{ border: "1px solid var(--border)" }}>
+              <table className="w-full border-collapse" style={{ minWidth: 360 }}>
                 <thead>
                   <tr style={{ background: "var(--bg3)" }}>
                     {["Feature", "Value", "SHAP Impact"].map((h) => (
